@@ -1,0 +1,86 @@
+]<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Vendor Quotes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+	
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    button { padding: 6px 10px; }
+  </style>
+</head>
+<body>
+	<header>
+			<marquee behavior="scrolling" direction="right"><h1>welcome to vendor portal</h1></marquee>
+		    
+		    <nav>
+		      <a href="home.html">Home</a>
+		      <a href="register.html">Register</a>
+		      <a href="CreateQuote.html" id="shopLink">Quote</a>
+		    </nav>
+		  </header>
+
+  <h2>Vendor Quotes</h2>
+  <div id="quotesContainer"></div>
+
+  <script>
+    async function loadQuotes() {
+      const response = await fetch('/api/admin/vendor-quotes');
+      const data = await response.json();
+
+      const container = document.getElementById('quotesContainer');
+      container.innerHTML = '';
+
+      const grouped = data.reduce((acc, quote) => {
+        if (!acc[quote.quotationId]) acc[quote.quotationId] = [];
+        acc[quote.quotationId].push(quote);
+        return acc;
+      }, {});
+
+      for (const qId in grouped) {
+        const table = document.createElement('table');
+        table.innerHTML = `
+          <caption><strong>Quotation ID: ${qId}</strong></caption>
+          <thead>
+            <tr>
+              <th>Vendor Email</th>
+              <th>Price</th>
+              <th>Approved</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${grouped[qId].map(quote => `
+              <tr>
+                <td>${quote.vendorEmail}</td>
+                <td>${quote.price}</td>
+                <td>${quote.approved ? '✅' : '❌'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        `;
+
+        const approveBtn = document.createElement('button');
+        approveBtn.textContent = 'Approve Lowest Quote';
+        approveBtn.onclick = async () => {
+          const res = await fetch(`/api/admin/approve-lowest/${qId}`, {
+            method: 'PUT'
+          });
+          const msg = await res.text();
+          alert(msg);
+          loadQuotes(); // refresh after approve
+        };
+
+        container.appendChild(table);
+        container.appendChild(approveBtn);
+        container.appendChild(document.createElement('hr'));
+      }
+    }
+
+    loadQuotes();
+  </script>
+
+</body>
+	
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vendor Quotation Submission</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+       table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+  </style>
+</head>
+<body>
+	<header>
+			<marquee behavior="scrolling" direction="right"><h1>welcome to vendor portal</h1></marquee>
+		    
+		    <nav>
+		      <a href="home.html">Home</a>
+		      <a href="register.html">Register</a>
+		      <a href="products.html" id="shopLink">Quote</a>
+			  <a href="Login.html">Logout</a>
+		    </nav>
+			</header>
+  <h2>Submit Your Quotes</h2>
+  <form id="quoteForm">
+    <table>
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Quantity</th>
+          <th>Your Price</th>
+        </tr>
+      </thead>
+      <tbody id="quoteTableBody"></tbody>
+    </table>
+    <br>
+    <input type="email" name="vendorEmail" id="vendorEmail" placeholder="Enter your email" required><br><br>
+    <button type="submit">Submit Quotes</button>
+  </form>
+  <script>
+    // Fetch quotations and populate table
+    function loadQuotations(vendorEmail) {
+      if (!vendorEmail) {
+        alert("Please enter your email.");
+        return;
+      }
+
+      fetch(`/api/vendor/quotations?vendorEmail=${encodeURIComponent(vendorEmail)}`)
+        .then(res => res.json())
+        .then(data => {
+          console.log("Quotations received:", data);
+          const tbody = document.getElementById('quoteTableBody');
+          tbody.innerHTML = '';  // Clear the table before populating
+
+          if (data.length === 0) {
+            alert("No new quotations available.");
+          }
+
+          data.forEach(q => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${q.rawMaterial}</td>
+              <td>${q.quantity}</td>
+              <td>
+                <input type="number" name="price" data-id="${q.quotationId}" step="0.01" required>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        })
+        .catch(error => {
+          console.error("Failed to load quotations:", error);
+          alert("Error loading quotations. Please try again later.");
+        });
+    }
+
+    // Listen for form submission
+    document.getElementById('quoteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const vendorEmail = document.getElementById('vendorEmail').value.trim();
+      if (!vendorEmail) {
+        alert("Please enter your email.");
+        return;
+      }
+
+      const prices = document.querySelectorAll('input[name="price"]');
+      const quotes = Array.from(prices)
+        .filter(input => input.dataset.id !== undefined && input.value)
+        .map(input => ({
+          vendorEmail: vendorEmail,
+          quotationId: Number(input.dataset.id),  // Make sure to get the proper quotationId
+          price: parseFloat(input.value)
+        }));
+
+      console.log("Quotes to submit:", quotes);
+
+      if (quotes.length === 0) {
+        alert("Please enter at least one price.");
+        return;
+      }
+
+      // Submit quotes
+      fetch('/api/vendor/submit-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(quotes)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Submission failed.");
+        return res.text();
+      })
+      .then(msg => {
+        alert(msg);
+        document.getElementById('quoteForm').reset(); // Clear form after success
+        loadQuotations(vendorEmail); // Reload quotations
+      })
+      .catch(err => {
+        console.error("Error submitting quotes:", err);
+        alert("An error occurred while submitting your quotes.");
+      });
+    });
+
+    // Automatically load quotations when email field changes
+    document.getElementById('vendorEmail').addEventListener('change', function() {
+      const vendorEmail = this.value.trim();
+      loadQuotations(vendorEmail);
+    });
+  </script>
+
+</body>
+<footer>
+	    <p>Copyright &copy 2025 Vendor Page.All rights reseved.
+	  </footer>
+	
+</html>

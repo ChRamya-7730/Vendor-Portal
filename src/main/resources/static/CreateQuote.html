@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Quotation</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 30px;
+    }
+    .material-block {
+      margin-bottom: 25px;
+    }
+    .material-block img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    input[type="number"] {
+      padding: 8px;
+      width: 80%;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 20px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <marquee behavior="scroll" direction="right"><h1>Welcome to Vendor Portal</h1></marquee>
+  <nav>
+    <a href="AdminDashboard.html">Home</a>
+    <a href="CreateQuote.html" id="shopLink">Quote</a>
+    <a href="Login.html">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h2>Create Quotation</h2>
+  <form id="quotationForm">
+    
+    <div class="material-block">
+      <img src="https://tse2.mm.bing.net/th?id=OIP.n2KrPDYka54Tw9SxrNKhmwHaE8&pid=Api&P=0&h=180" alt="Cotton">
+      <input type="number" name="cotton" placeholder="Cotton KGS" required>
+    </div>
+
+    <div class="material-block">
+      <img src="https://tse1.mm.bing.net/th?id=OIP.xheNJTE0zxOjglaizfidYQHaE5&pid=Api&P=0&h=180" alt="Silk">
+      <input type="number" name="silk" placeholder="Silk KGS" required>
+    </div>
+
+    <div class="material-block">
+      <img src="https://tse3.mm.bing.net/th?id=OIP.Ko8SjzMUFHVZQsvdNLmp3QHaHa&pid=Api&P=0&h=180" alt="Nylon">
+      <input type="number" name="nylon" placeholder="Nylon KGS" required>
+    </div>
+
+    <div class="material-block">
+      <img src="https://tse1.mm.bing.net/th?id=OIP.9YsspAM5tB6dCsb43QFQeQHaHc&pid=Api&P=0&h=180" alt="Wool">
+      <input type="number" name="wool" placeholder="Wool KGS" required>
+    </div>
+
+    <button type="submit">Submit Quotation</button>
+  </form>
+</div>
+
+<script>
+  document.getElementById("quotationForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {};
+    formData.forEach((value, key) => {
+      data[key] = parseInt(value);
+    });
+
+    fetch("http://localhost:8080/api/quotation/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+    .then(res => res.text())
+    .then(data => {
+      alert(data); // e.g., "Quotation created successfully"
+    });
+  });
+</script>
+
+<footer>
+  <p>&copy; 2025 Vendor Page. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
